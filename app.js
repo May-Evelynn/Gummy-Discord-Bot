@@ -10,6 +10,7 @@ import {
 } from 'discord-interactions';
 import { getRandomEmoji, DiscordRequest } from './utils.js';
 import { getShuffledOptions, getResult } from './game.js';
+import dayjs from 'dayjs';
 
 import axios from 'axios'
 // Create an express app
@@ -62,7 +63,27 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
     // "get reservations" command
     if (name === 'getreservation') {
-      const map = "https://ruimtereserveren.aphex.cc/api/reservations/48/map"
+      const reservations = [
+        {"endTime":"2026-06-02T07:00:00Z",
+          "id":69,
+          "room":{
+            "building":{"address":"Heidelberglaan 15","id":2,"label":"HL15"},
+            "favorited":false,
+            "id":174,
+            "label":"6.026"},
+          "startTime":"2026-06-02T06:00:00Z"},
+        {"endTime":"2026-06-10T10:00:00Z",
+          "id":77,
+          "room":{
+            "building":{"address":"Bolognalaan 101","id":1,"label":"BOL101"},
+            "favorited":false,
+            "id":37,
+            "label":"2.074"},
+          "startTime":"2026-06-10T09:00:00Z"
+        }]
+      
+      // const blueprint = await getBlueprint()
+      const map = "https://images-ext-1.discordapp.net/external/B2fgxVf70SbYuI3pHIXXczK7xo74CHQBLUyCmS2JHnA/https/images4.alphacoders.com/865/thumb-1920-86546.jpg?format=webp&width=1348&height=843"
 
       // Send a message into the channel where command was triggered from
       return res.send({
@@ -72,8 +93,23 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
           components: [
             {
               type: MessageComponentTypes.TEXT_DISPLAY,
-              // Fetches a random emoji to send from a helper function
-              content: `Jouw reservatie is op de volgende locatie:`,
+              content: 
+              // `## Jouw eerstvolgende reservatie is op de volgende locatie:\n`
+              `## Hier is jouw eerstvolgende reservering:\n`
+            },
+            {
+              type:14,
+              divider: true
+            },
+            {
+              type:10,
+              content: `Van: <t:${dayjs(reservations[0].startTime).unix()}:f> - <t:${dayjs(reservations[0].endTime).unix()}:t>\n`+
+              `Op: ${reservations[0].room.building.address}, ${reservations[0].room.label}`
+            },
+            {
+              type:10,
+              content: `Van: ${dayjs(reservations[0].startTime).format("MMM DD")}, ${dayjs(reservations[0].startTime).format("HH:mm")} tot ${dayjs(reservations[0].endTime).format("HH:mm")}\n`+
+              `Op: ${reservations[0].room.building.address}, ${reservations[0].room.label}`
             },
             {
               type: 12,
